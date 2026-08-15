@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>私人页面 - 活体智能对话（全功能升级版）</title>
+    <!-- 用于加载用户自定义注入的外部CSS美化代码 -->
+    <style id="dynamic-user-css"></style>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f2f2f2; 
+            color: #666666; 
+            font-family: Georgia, "Songti SC", "SimSun", serif;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-color 0.3s, font-family 0.3s;
+        }
+
+        .font-serif { font-family: "Songti SC", "SimSun", "Times New Roman", serif; }
+        .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        .font-bold-text { font-family: "黑体", "SimHei", "Microsoft YaHei", sans-serif; font-weight: 900; }
+        .font-light-text { font-weight: 200; font-family: "Light", "PingFang SC", sans-serif; }
+        .font-kai { font-family: "Kaiti SC", "STKaiti", "KaiTi", "AR PL UKai CN", serif; }
+
+        .top-bar {
+            flex-shrink: 0;
+            width: 100%;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(242, 242, 242, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 10;
+        }
+
+        .user-profile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nickname {
+            color: #888888;
+            font-size: 14px;
+            padding: 2px 6px;
+            border: 1px dashed transparent;
+            outline: none;
+            min-width: 40px;
+            text-align: center;
+            transition: border 0.3s;
+        }
+
+        .nickname:focus {
+            border-color: #cccccc;
+            border-radius: 4px;
+            background-color: rgba(235, 235, 235, 0.8);
+        }
+
+        .avatar-label {
+            cursor: pointer;
+            position: relative;
+        }
+
+        .avatar-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #e0e0e0;
+            border: 2px solid #d4d4d4;
+            display: block;
+        }
+
+        .status-display {
+            font-size: 11px;
+            color: #888888;
+            padding: 1px 6px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.6);
+            border: 1px solid #e0e0e0;
+            max-width: 110px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .status-display:hover {
+            background: rgba(255,255,255,0.9);
+            color: #444;
+        }
+
+        .user-signature {
+            font-size: 11px;
+            color: #777777;
+            padding: 1px 4px;
+            border-bottom: 1px solid #b0b0b0;
+            outline: none;
+            min-width: 60px;
+            text-align: center;
+            background: transparent;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .chat-container {
+            flex: 1;
+            padding: 10px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chat-message-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 75%;
+            gap: 4px;
+        }
+
+        .chat-message-wrapper.self {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .chat-message-wrapper.other {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+
+        .chat-message {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .chat-message.self {
+            flex-direction: row-reverse;
+        }
+
+        .chat-message.other {
+            flex-direction: row;
+        }
+
+        .msg-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #ddd;
+            flex-shrink: 0;
+        }
+
+        .msg-content-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-width: calc(100% - 46px);
+        }
+
+        .chat-message.self .msg-content-container {
+            align-items: flex-end;
+        }
+
+        .msg-bubble {
+            padding: 10px 14px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-break: break-all;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 1px solid #e0e0e0;
+            color: #555555;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+            backdrop-filter: blur(3px);
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+
+        .msg-quote-box {
+            font-size: 12px;
+            background: rgba(0, 0, 0, 0.04);
+            border-left: 3px solid #b0b0b0;
+            padding: 4px 8px;
+            margin-bottom: 6px;
+            border-radius: 2px;
+            color: #777;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .msg-bubble img.chat-sticker {
+            max-width: 120px;
+            max-height: 120px;
+            border-radius: 6px;
+            display: block;
+        }
+
+        .msg-bubble a {
+            color: #2b6cb0;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+
+        .msg-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+            color: #999999;
+            padding: 0 4px;
+        }
+
+        .tool-item {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            transition: color 0.2s;
+        }
+
+        .tool-item:hover {
+            color: #666666;
+        }
+
+        .tool-item.starred svg {
+            fill: #f6e05e;
+            stroke: #d69e2e;
+        }
+
+        .star-text {
+            font-size: 10px;
+        }
+
+        .quote-preview-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #e0e0e0;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .quote-preview-bar.active {
+            display: flex;
+        }
+
+        .quote-content-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .cancel-quote-btn {
+            cursor: pointer;
+            margin-left: 10px;
+            font-weight: bold;
+            color: #999;
+        }
+
+        .cancel-quote-btn:hover {
+            color: #333;
+        }
+
+        .bottom-container {
+            flex-shrink: 0;
+            width: 100%;
+            background-color: rgba(242, 242, 242, 0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            padding: 10px 20px 20px 20px;
+            border-top: 1px solid #e8e8e8;
+            position: relative;
+        }
+
+        .typing-indicator-bar {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            height: 22px;
+        }
+
+        .typing-indicator-bar.active {
+            display: flex;
+        }
+
+        .typing-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #d4d4d4;
+        }
+
+        .typing-nickname {
+            font-size: 12px;
+            color: #888888;
+        }
+
+        .typing-dots {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #e0e0e0;
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+
+        .typing-dots span {
+            width: 4px;
+            height: 4px;
+            background-color: #888888;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        .input-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .plus-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #e8e8e8;
+            color: #888888;
+            border: 1px solid #d4d4d4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            font-weight: 300;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .plus-btn:hover {
+            background-color: #dcdcdc;
+        }
+
+        .input-box {
+            flex: 1;
+            height: 38px;
+            border: 1px solid #d4d4d4;
+            background-color: rgba(250, 250, 250, 0.9);
+            padding: 0 15px;
+            color: #666666;
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: border-color 0.3s, border-radius 0.3s, background-color 0.3s, color 0.3s;
+        }
+
+        .input-box:focus {
+            border-color: #cccccc;
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+
+        .send-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #e8e8e8;
+            color: #888888;
+            border: 1px solid #d4d4d4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            outline: none;
+            flex-shrink: 0;
+            padding-right: 2px;
+        }
+
+        .send-btn:hover {
+            background-color: #dcdcdc;
+        }
+
+        .action-panel {
+            display: none;
+            flex-direction: row;
+            justify-content: center;
+            gap: 25px;
+            padding-top: 15px;
+        }
+
+        .action-panel.active {
+            display: flex;
+        }
+
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .action-icon-box {
+            width: 48px;
+            height: 48px;
+            background-color: #e8e8e8;
+            border-radius: 12px;
+            border: 1px solid #d4d4d4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #888888;
+            transition: background-color 0.2s;
+            position: relative;
+        }
+
+        .action-icon-box:hover {
+            background-color: #dcdcdc;
+        }
+
+        .badge-count {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background-color: #e53e3e;
+            color: #ffffff;
+            font-size: 10px;
+            padding: 1px 5px;
+            border-radius: 10px;
+            font-weight: bold;
+            line-height: 1;
+            border: 1px solid #ffffff;
+        }
+
+        .action-text {
+            font-size: 12px;
+            color: #888888;
+        }
+
+        .inline-content-panel {
+            display: none;
+            flex-direction: column;
+            background-color: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-top: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 12px;
+            gap: 10px;
+        }
+
+        .inline-content-panel.active {
+            display: flex;
+        }
+
+        .manage-tabs-header {
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #888;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 4px;
+        }
+        .manage-tab-item {
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+        .manage-tab-item.active {
+            color: #333;
+            border-bottom: 2px solid #888;
+        }
+
+        .manage-sub-section {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .manage-sub-section.active {
+            display: flex;
+        }
+
+        .card-grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 8px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .card-item {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 6px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #666666;
+            font-size: 13px;
+        }
+
+        .card-content {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .delete-card-btn {
+            margin-left: 6px;
+            color: #cccccc;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .delete-card-btn:hover {
+            color: #999999;
+        }
+
+        .batch-input-box-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .batch-textarea {
+            width: 100%;
+            height: 60px;
+            border: 1px solid #d4d4d4;
+            border-radius: 6px;
+            background-color: #ffffff;
+            padding: 8px;
+            box-sizing: border-box;
+            color: #666666;
+            font-size: 12px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+        }
+
+        .batch-submit-btn {
+            align-self: flex-end;
+            background-color: #e8e8e8;
+            color: #888888;
+            border: 1px solid #d4d4d4;
+            padding: 3px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .batch-submit-btn:hover {
+            background-color: #dcdcdc;
+        }
+
+        .settings-content-inline {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .setting-title {
+            font-size: 13px;
+            color: #888888;
+            font-weight: bold;
+        }
+
+        .setting-options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .shape-option, .rate-option, .theme-option, .font-option, .bubble-color-option {
+            background-color: #ffffff;
+            border: 1px solid #d4d4d4;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #666666;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .shape-option:hover, .rate-option:hover, .theme-option:hover, .font-option:hover, .bubble-color-option:hover {
+            background-color: #ebebeb;
+            border-color: #999;
+        }
+
+        .custom-rate-box {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-top: 2px;
+        }
+
+        .custom-rate-input {
+            width: 50px;
+            height: 28px;
+            border: 1px solid #d4d4d4;
+            text-align: center;
+            border-radius: 4px;
+            outline: none;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .footer-action-btn {
+            background-color: #e8e8e8;
+            color: #888888;
+            border: 1px solid #d4d4d4;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .footer-action-btn:hover {
+            background-color: #dcdcdc;
+        }
+
+        .sticker-horizontal-container {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 8px;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            align-items: center;
+            min-height: 80px;
+        }
+
+        .sticker-add-box {
+            position: relative;
+            flex-shrink: 0;
+            width: 55px;
+            height: 55px;
+            background: #ffffff;
+            border: 1px dashed #cccccc;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 24px;
+            color: #888888;
+            transition: background 0.2s;
+        }
+
+        .sticker-add-box:hover {
+            background: #f0f0f0;
+        }
+
+        .sticker-item-box {
+            position: relative;
+            flex-shrink: 0;
+            width: 55px;
+            height: 55px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .sticker-item-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .delete-sticker-btn {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            font-size: 10px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .delete-sticker-btn:hover {
+            background: rgba(255, 0, 0, 0.8);
+        }
+
+        .back-to-menu-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: #888888;
+            cursor: pointer;
+            user-select: none;
+            padding: 2px 6px;
+            border-radius: 4px;
+            transition: background 0.2s;
+            width: fit-content;
+        }
+
+        .back-to-menu-btn:hover {
+            background-color: #e8e8e8;
+            color: #555555;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.2);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .mini-confirm-modal {
+            background: #ffffff;
+            border: 1px solid #d4d4d4;
+            padding: 12px 18px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 180px;
+            text-align: center;
+        }
+        .mini-confirm-text {
+            font-size: 13px;
+            color: #555;
+        }
+        .mini-confirm-btns {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .mini-btn {
+            font-size: 11px;
+            padding: 3px 10px;
+            border: 1px solid #d4d4d4;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #f8f8f8;
+            color: #666;
+        }
+        .mini-btn:hover {
+            background: #eee;
+        }
+        .mini-btn.danger {
+            background: #fff5f5;
+            color: #e53e3e;
+            border-color: #fed7d7;
+        }
+
+        .envelope-tabs-header {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #888;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 6px;
+        }
+        .envelope-tab-item {
+            cursor: pointer;
+            padding: 2px 8px;
+            transition: color 0.2s;
+        }
+        .envelope-tab-item:hover, .envelope-tab-item.active {
+            color: #333;
+            border-bottom: 2px solid #888;
+        }
+
+        .envelope-sub-view {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .envelope-sub-view.active {
+            display: flex;
+        }
+
+        .white-letter-panel {
+            background: #ffffff;
+            border: 1px solid #d4d4d4;
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 23px, #f0f0f0 23px, #f0f0f0 24px);
+        }
+        .letter-textarea {
+            width: 100%;
+            height: 70px;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+            color: #555;
+            resize: none;
+            line-height: 24px;
+        }
+        .letter-config-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #777;
+            background: rgba(255,255,255,0.9);
+            padding: 4px 6px;
+            border-radius: 4px;
+        }
+        .letter-date-input {
+            border: 1px solid #d4d4d4;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: inherit;
+            font-size: 11px;
+            outline: none;
+            color: #555;
+        }
+
+        .mailbox-history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 140px;
+            overflow-y: auto;
+        }
+        .mailbox-history-item {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            padding: 6px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #555;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .mailbox-history-meta {
+            font-size: 10px;
+            color: #999;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .bubble-pill { border-radius: 18px; }
+        .bubble-square { border-radius: 4px; }
+        .bubble-rounded { border-radius: 10px; }
+        .bubble-smooth { border-radius: 24px; padding: 12px 18px; }
+        .bubble-chat-left { border-radius: 12px 12px 12px 2px; }
+        .bubble-chat-right { border-radius: 12px 12px 2px 12px; }
+        .bubble-polaroid { border-radius: 2px; padding: 10px 10px 20px 10px; border-width: 2px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body id="body-main" class="font-serif">
+
+    <div class="modal-overlay" id="delete-modal-overlay">
+        <div class="mini-confirm-modal">
+            <div class="mini-confirm-text">是否删除这条消息？</div>
+            <div class="mini-confirm-btns">
+                <button class="mini-btn" id="cancel-delete-btn">取消</button>
+                <button class="mini-btn danger" id="confirm-delete-btn">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="top-bar">
+        <div class="user-profile">
+            <div class="nickname" id="nickname-left" contenteditable="true" spellcheck="false">角色</div>
+            <label class="avatar-label">
+                <img id="avatar-left" class="avatar-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+                <input type="file" accept="image/*" onchange="changeAvatar(event, 'avatar-left')">
+            </label>
+            <div class="status-display" id="role-status-display" title="点击可让角色自主重新体会心情" onclick="forceUpdateRoleStatus()">在线·思念</div>
+        </div>
+
+        <div class="user-profile">
+            <div class="nickname" id="nickname-right" contenteditable="true" spellcheck="false">用户</div>
+            <label class="avatar-label">
+                <img id="avatar-right" class="avatar-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+                <input type="file" accept="image/*" onchange="changeAvatar(event, 'avatar-right')">
+            </label>
+            <div class="user-signature" id="user-signature-box" contenteditable="true" spellcheck="false" placeholder="写下签名...">写下此刻心情...</div>
+        </div>
+    </div>
+
+    <div class="chat-container" id="chat-container"></div>
+
+    <div class="bottom-container">
+        <div class="typing-indicator-bar" id="typing-indicator">
+            <img id="typing-avatar-img" class="typing-avatar" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+            <span class="typing-nickname" id="typing-nickname-text">角色</span>
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <div class="quote-preview-bar" id="quote-preview-bar">
+            <span class="quote-content-text" id="quote-preview-text">引用内容：</span>
+            <span class="cancel-quote-btn" onclick="cancelQuote()">×</span>
+        </div>
+
+        <div class="input-row">
+            <div class="plus-btn" id="plus-btn">+</div>
+            <input type="text" class="input-box bubble-pill" id="input-box" placeholder="输入你想说的话或网址链接..." />
+            <button class="send-btn" id="send-btn">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="action-panel" id="action-panel">
+            <div class="action-item" id="open-manage-btn">
+                <div class="action-icon-box">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="3" y1="9" x2="21" y2="9"></line>
+                    </svg>
+                </div>
+                <div class="action-text">字卡管理</div>
+            </div>
+
+            <div class="action-item" id="open-sticker-btn">
+                <div class="action-icon-box">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                        <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                        <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                    </svg>
+                </div>
+                <div class="action-text">表情包管理</div>
+            </div>
+
+            <div class="action-item" id="open-envelope-btn">
+                <div class="action-icon-box">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                    <div class="badge-count" id="envelope-badge" style="display:none;">0</div>
+                </div>
+                <div class="action-text">信封功能</div>
+            </div>
+
+            <div class="action-item" id="open-settings-btn">
+                <div class="action-icon-box">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1 z"></path>
+                    </svg>
+                </div>
+                <div class="action-text">设置功能</div>
+            </div>
+        </div>
+
+        <div class="inline-content-panel" id="flashcard-inline-panel">
+            <div class="back-to-menu-btn" onclick="backToMenuFromSubPanel()">〈 返回</div>
+            
+            <div class="manage-tabs-header">
+                <div class="manage-tab-item active" id="manage-tab-card" onclick="switchManageTab('card')">字卡内容</div>
+                <div class="manage-tab-item" id="manage-tab-status" onclick="switchManageTab('status')">状态字卡管理</div>
+            </div>
+
+            <div class="manage-sub-section active" id="sub-section-card">
+                <div style="font-size: 11px; color: #888; display: flex; justify-content: space-between; align-items: center;">
+                    <span>字卡管理（永久数据保护）</span>
+                    <div>
+                        <input type="file" id="import-file" accept=".txt,.csv" style="display:none;" onchange="importFileCards(event)">
+                        <button class="footer-action-btn" style="padding: 2px 8px; font-size: 11px;" onclick="document.getElementById('import-file').click()">导入文件</button>
+                    </div>
+                </div>
+                <div class="card-grid-container" id="card-grid"></div>
+                <div class="batch-input-box-container">
+                    <textarea class="batch-textarea" id="batch-textarea" placeholder="在此处输入或粘贴字卡，每行一个..."></textarea>
+                    <button class="batch-submit-btn" id="batch-submit-btn">确认批量添加</button>
+                </div>
+            </div>
+
+            <div class="manage-sub-section" id="sub-section-status">
+                <div style="font-size: 11px; color: #888;">活体状态字卡（角色拥有独立想法，根据自身心境自主决定展示的心情）：</div>
+                <div class="card-grid-container" id="status-card-grid"></div>
+                <div class="batch-input-box-container">
+                    <textarea class="batch-textarea" id="batch-status-textarea" placeholder="输入状态字卡，如：在线·阅读中、离线·小憩、微醺、思念... 每行一个"></textarea>
+                    <button class="batch-submit-btn" onclick="addStatusCards()">添加状态字卡</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="inline-content-panel" id="sticker-inline-panel">
+            <div class="back-to-menu-btn" onclick="backToMenuFromSubPanel()">〈 返回</div>
+            <div style="font-size: 12px; color: #888;">角色表情包管理：</div>
+            <div class="sticker-horizontal-container" id="sticker-horizontal-container">
+                <input type="file" id="upload-sticker-file" accept="image/*" multiple style="display:none;" onchange="uploadStickers(event)">
+                <div class="sticker-add-box" onclick="document.getElementById('upload-sticker-file').click()">+</div>
+            </div>
+        </div>
+
+        <div class="inline-content-panel" id="envelope-inline-panel">
+            <div class="back-to-menu-btn" onclick="backToMenuFromSubPanel()">〈 返回</div>
+            <div class="envelope-tabs-header">
+                <div class="envelope-tab-item active" id="tab-write-btn" onclick="switchEnvelopeTab('write')">写信</div>
+                <div class="envelope-tab-item" id="tab-reply-btn" onclick="switchEnvelopeTab('reply')">回信状态</div>
+            </div>
+
+            <div class="envelope-sub-view active" id="envelope-write-view">
+                <div class="white-letter-panel">
+                    <textarea class="letter-textarea" id="user-letter-input" placeholder="在此写下给角色的信件内容..."></textarea>
+                    <div class="letter-config-row">
+                        <div>
+                            <span>写信日期：</span>
+                            <input type="date" class="letter-date-input" id="letter-send-date">
+                        </div>
+                        <div>
+                            <span>期望回信：</span>
+                            <input type="date" class="letter-date-input" id="letter-target-date">
+                        </div>
+                    </div>
+                </div>
+                <button class="footer-action-btn" style="align-self: flex-end;" onclick="submitUserLetter()">寄出信件</button>
+                <div style="font-size: 11px; color: #999;">已寄出的信件记录：</div>
+                <div class="mailbox-history-list" id="user-sent-letters-list"></div>
+            </div>
+
+            <div class="envelope-sub-view" id="envelope-reply-view">
+                <div style="font-size: 11px; color: #888;">信件回信进度查看：</div>
+                <div class="mailbox-history-list" id="role-pending-mailbox-list"></div>
+            </div>
+        </div>
+
+        <div class="inline-content-panel" id="settings-inline-panel">
+            <div class="back-to-menu-btn" onclick="backToMenuFromSubPanel()">〈 返回</div>
+            <div style="font-size: 12px; color: #888; font-weight: bold;">设置功能</div>
+            <div class="settings-content-inline">
+                
+                <!-- 新增：永久数据备份与恢复面板 -->
+                <div class="setting-group" style="background: #fdfdfd; border: 1px dashed #ccc; padding: 8px; border-radius: 6px;">
+                    <div class="setting-title" style="color: #2b6cb0;">数据永久备份与恢复（防丢失）</div>
+                    <div style="font-size: 11px; color: #666; margin-bottom: 4px;">部署链接改变或清理缓存时，先导出数据，再在新链接导入即可！</div>
+                    <div class="setting-options">
+                        <button class="footer-action-btn" onclick="exportDataFile()">导出全部数据文件</button>
+                        <input type="file" id="import-data-file" accept=".json" style="display:none;" onchange="importDataFile(event)">
+                        <button class="footer-action-btn" onclick="document.getElementById('import-data-file').click()">导入恢复数据</button>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-title">自定义CSS美化代码（直接复制代码装饰界面）</div>
+                    <div class="batch-input-box-container">
+                        <textarea class="batch-textarea" id="custom-css-textarea" placeholder="在此处直接粘贴别人写的CSS美化代码..."></textarea>
+                        <button class="footer-action-btn" onclick="applyCustomCssCode()" style="align-self: flex-end; margin-top: 4px; padding: 3px 10px; font-size: 11px;">应用并保存CSS</button>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-title">更换背景壁纸</div>
+                    <div class="setting-options">
+                        <input type="file" id="wallpaper-file" accept="image/*" style="display:none;" onchange="changeWallpaper(event)">
+                        <button class="footer-action-btn" onclick="document.getElementById('wallpaper-file').click()">从相册选取壁纸</button>
+                        <button class="footer-action-btn" onclick="resetWallpaper()">恢复默认壁纸</button>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-title">主题颜色（淡色系选择）</div>
+                    <div class="setting-options">
+                        <div class="theme-option" style="background:#f2f2f2; color:#555;" onclick="changeThemeColor('#f2f2f2', '#e8e8e8')">灰+白色</div>
+                        <div class="theme-option" style="background:#fff5f5; color:#e53e3e;" onclick="changeThemeColor('#fff5f5', '#fed7d7')">淡红</div>
+                        <div class="theme-option" style="background:#f7fee7; color:#65a30d;" onclick="changeThemeColor('#f7fee7', '#ecfccb')">淡绿</div>
+                        <div class="theme-option" style="background:#eff6ff; color:#3b82f6;" onclick="changeThemeColor('#eff6ff', '#dbeafe')">淡蓝</div>
+                        <div class="theme-option" style="background:#fdf4ff; color:#a855f7;" onclick="changeThemeColor('#fdf4ff', '#fae8ff')">淡紫</div>
+                        <div class="theme-option" style="background:#fffbeb; color:#d97706;" onclick="changeThemeColor('#fffbeb', '#fef3c7')">淡黄</div>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-title">气泡框淡色背景调整</div>
+                    <div class="setting-options">
+                        <div class="bubble-color-option" style="background:#ffffff; color:#555;" onclick="changeBubbleBg('rgba(255, 255, 255, 0.9)', '#e0e0e0')">纯白淡框</div>
+                        <div class="bubble-color-option" style="background:#fdf2f2; color:#c53030;" onclick="changeBubbleBg('rgba(253, 242, 242, 0.9)', '#fbd5d5')">柔粉淡色</div>
+                        <div class="bubble-color-option" style="background:#f0fff4; color:#276749;" onclick="changeBubbleBg('rgba(240, 255, 244, 0.9)', '#c6f6d5')">薄荷淡绿</div>
+                        <div class="bubble-color-option" style="background:#ebf8ff; color:#2b6cb0;" onclick="changeBubbleBg('rgba(235, 248, 255, 0.9)', '#bee3f8')">天青淡蓝</div>
+                        <div class="bubble-color-option" style="background:#faf5ff; color:#6b46c1;" onclick="changeBubbleBg('rgba(250, 245, 255, 0.9)', '#e9d8fd')">芋泥淡紫</div>
+                        <div class="bubble-color-option" style="background:#fffaf0; color:#c05621;" onclick="changeBubbleBg('rgba(255, 250, 240, 0.9)', '#feebc8')">奶油淡黄</div>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-title">气泡与输入框形状</div>
+                    <div class="setting-options">
+                        <div class="shape-option bubble-pill" onclick="changeBubbleShape('bubble-pill')">椭圆形</div>
+                        <div class="shape-option bubble-square" onclick="changeBubbleShape('bubble-square')">方框形</div>
+                        <div class="shape-option bubble-rounded" onclick="changeBubbleShape('bubble-rounded')">圆角矩形</div>
+                        <div class="shape-option bubble-smooth" onclick="changeBubbleShape('bubble-smooth')">大圆弧</div>
+                        <div class="shape-option bubble-chat-left" onclick="changeBubbleShape('bubble-chat-left')">左尾气泡</div>
+                        <div class="shape-option bubble-chat-right" onclick="changeBubbleShape('bubble-chat-right')">右尾气泡</div>
+                        <div class="shape-option bubble-polaroid" onclick="changeBubbleShape('bubble-polaroid')">拍立得框</div>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-title">全局真实字体切换</div>
+                    <div class="setting-options">
+                        <div class="font-option" onclick="changeGlobalFont('font-serif')">衬线体</div>
+                        <div class="font-option" onclick="changeGlobalFont('font-sans')">无衬线体</div>
+                        <div class="font-option" onclick="changeGlobalFont('font-bold-text')">真实超粗体</div>
+                        <div class="font-option" onclick="changeGlobalFont('font-light-text')">极细体</div>
+                        <div class="font-option" onclick="changeGlobalFont('font-kai')">楷体</div>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-title">回复率（角色延迟响应秒数）</div>
+                    <div class="setting-options">
+                        <div class="rate-option" onclick="setReplyRate(3, 5)">3-5秒</div>
+                        <div class="rate-option" onclick="setReplyRate(16, 20)">16-20秒</div>
+                        <div class="rate-option" onclick="setReplyRate(45, 60)">45-60秒</div>
+                    </div>
+                    <div class="custom-rate-box">
+                        <span style="font-size:12px; color:#888;">自定义秒数：</span>
+                        <input type="number" id="custom-min" class="custom-rate-input" placeholder="最小" min="1">
+                        <span style="color:#888;">-</span>
+                        <input type="number" id="custom-max" class="custom-rate-input" placeholder="最大" min="1">
+                        <button class="footer-action-btn" onclick="saveCustomRate()" style="padding: 3px 10px; font-size: 11px;">保存</button>
+                    </div>
+                    <div id="current-rate-desc" style="font-size: 11px; color: #666; margin-top: 2px;">当前设置：3-5秒</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'private_page_permanent_storage_v26';
+
+        let appData = {
+            nicknameLeft: "角色",
+            nicknameRight: "用户",
+            avatarLeft: "",
+            avatarRight: "",
+            wallpaperBg: "",
+            themeBgColor: "#f2f2f2",
+            themeBarColor: "rgba(242, 242, 242, 0.85)",
+            customCssCode: "",
+            myFlashcards: [
+                "Serendipity", "Solitude", "Ephemeral", 
+                "Luminous", "Melancholy", "Petrichor",
+                "https://example.com"
+            ],
+            myStatusCards: [
+                "在线·思念中", "离线·小憩", "忙碌·阅读", "在线·微笑", "在线·听风", "在线·写信中"
+            ],
+            myStickers: [],
+            roleCurrentStatus: "在线·思念中",
+            userSignature: "写下此刻心情...",
+            myLetters: [], 
+            currentShapeClass: "bubble-pill",
+            currentFontClass: "font-serif",
+            bubbleBgColor: "rgba(255, 255, 255, 0.9)",
+            bubbleBorderColor: "#e0e0e0",
+            replyRateMin: 3,
+            replyRateMax: 5,
+            chatMessages: [
+                { isSelf: false, text: "活体智能状态已激活：角色拥有完全独立的心智。他会根据自己的内心想法和情绪随时间或互动自主更改状态，不再机械跟随你的每句话变动！", starred: false, isSticker: false, quote: null }
+            ]
+        };
+
+        function saveAppData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.error('自动保存失败', e);
+            }
+        }
+
+        function loadAppData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appData = { ...appData, ...parsed };
+                } catch (e) {
+                    console.error('读取保存数据失败', e);
+                }
+            } else {
+                for (let i = 25; i >= 1; i--) {
+                    const oldSaved = localStorage.getItem(`private_page_permanent_storage_v${i}`);
+                    if (oldSaved) {
+                        try {
+                            const oldParsed = JSON.parse(oldSaved);
+                            appData = { ...appData, ...oldParsed };
+                            break;
+                        } catch(err) {}
+                    }
+                }
+            }
+        }
+
+        loadAppData();
+
+        // 导出数据文件函数
+        function exportDataFile() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(localStorage.getItem(STORAGE_KEY));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "private_page_backup.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        // 导入数据文件函数
+        function importDataFile(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        localStorage.setItem(STORAGE_KEY, e.target.result);
+                        alert('数据恢复成功！页面即将刷新');
+                        location.reload();
+                    } catch (err) {
+                        alert('导入失败，文件格式错误');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        const nicknameLeftEl = document.getElementById('nickname-left');
+        const nicknameRightEl = document.getElementById('nickname-right');
+        const avatarLeftEl = document.getElementById('avatar-left');
+        const avatarRightEl = document.getElementById('avatar-right');
+        const typingAvatarImgEl = document.getElementById('typing-avatar-img');
+        const typingNicknameTextEl = document.getElementById('typing-nickname-text');
+        const roleStatusDisplayEl = document.getElementById('role-status-display');
+        const userSignatureBoxEl = document.getElementById('user-signature-box');
+        const inputBox = document.getElementById('input-box');
+        const chatContainer = document.getElementById('chat-container');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const quotePreviewBar = document.getElementById('quote-preview-bar');
+        const quotePreviewText = document.getElementById('quote-preview-text');
+        const bodyMain = document.getElementById('body-main');
+        const dynamicUserCssEl = document.getElementById('dynamic-user-css');
+
+        let currentQuoteText = null;
+        let pendingDeleteElement = null;
+
+        function getTodayDateString() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function evaluateRoleMindAndStatus(isForced = false) {
+            if (!appData.myStatusCards || appData.myStatusCards.length === 0) return;
+            if (!isForced && Math.random() > 0.4) {
+                return; 
+            }
+            let availablePool = appData.myStatusCards;
+            if (availablePool.length > 1 && appData.roleCurrentStatus) {
+                availablePool = availablePool.filter(s => s !== appData.roleCurrentStatus);
+            }
+            const randomIndex = Math.floor(Math.random() * availablePool.length);
+            appData.roleCurrentStatus = availablePool[randomIndex];
+            roleStatusDisplayEl.innerText = appData.roleCurrentStatus;
+            saveAppData();
+        }
+
+        function forceUpdateRoleStatus() {
+            evaluateRoleMindAndStatus(true);
+        }
+
+        setInterval(() => {
+            evaluateRoleMindAndStatus(false);
+        }, 180000); 
+
+        function checkAndAutoExecuteLetters() {
+            const todayStr = getTodayDateString();
+            let hasNewReply = false;
+
+            appData.myLetters.forEach(letter => {
+                if (!letter.replied && todayStr >= letter.targetDate) {
+                    if (appData.myFlashcards.length > 0) {
+                        const count = Math.min(appData.myFlashcards.length, Math.floor(Math.random() * 2) + 3);
+                        let selectedCards = [];
+                        let tempPool = [...appData.myFlashcards];
+                        for (let i = 0; i < count; i++) {
+                            const randomIndex = Math.floor(Math.random() * tempPool.length);
+                            selectedCards.push(tempPool[randomIndex]);
+                            tempPool.splice(randomIndex, 1);
+                        }
+                        const combinedReply = selectedCards.join('，') + '。';
+                        letter.replied = true;
+                        letter.replyText = combinedReply;
+                        hasNewReply = true;
+                    }
+                }
+            });
+
+            if (hasNewReply) {
+                evaluateRoleMindAndStatus(true);
+                saveAppData();
+                updateEnvelopeBadge();
+            }
+        }
+
+        function initUI() {
+            nicknameLeftEl.innerText = appData.nicknameLeft;
+            nicknameRightEl.innerText = appData.nicknameRight;
+            
+            if (!appData.roleCurrentStatus && appData.myStatusCards.length > 0) {
+                evaluateRoleMindAndStatus(true);
+            } else {
+                roleStatusDisplayEl.innerText = appData.roleCurrentStatus || "在线";
+            }
+
+            userSignatureBoxEl.innerText = appData.userSignature || "写下此刻心情...";
+            
+            if (appData.avatarLeft) {
+                avatarLeftEl.src = appData.avatarLeft;
+                typingAvatarImgEl.src = appData.avatarLeft;
+            }
+            if (appData.avatarRight) {
+                avatarRightEl.src = appData.avatarRight;
+            }
+            if (appData.wallpaperBg) {
+                bodyMain.style.backgroundImage = `url(${appData.wallpaperBg})`;
+            } else {
+                bodyMain.style.backgroundColor = appData.themeBgColor || "#f2f2f2";
+            }
+            
+            if (appData.themeBarColor) {
+                document.querySelectorAll('.top-bar, .bottom-container').forEach(el => {
+                    el.style.backgroundColor = appData.themeBarColor;
+                });
+            }
+
+            if (appData.customCssCode) {
+                dynamicUserCssEl.innerHTML = appData.customCssCode;
+                const cssTextarea = document.getElementById('custom-css-textarea');
+                if (cssTextarea) cssTextarea.value = appData.customCssCode;
+            }
+
+            bodyMain.className = appData.currentFontClass || "font-serif";
+            typingNicknameTextEl.innerText = appData.nicknameLeft;
+            inputBox.className = `input-box ${appData.currentShapeClass}`;
+            applyBubbleStyleToElements();
+            
+            chatContainer.innerHTML = '';
+            appData.chatMessages.forEach((msg) => {
+                appendMsgDOM(msg.text, msg.isSelf, msg.starred, false, msg.isSticker, msg.quote);
+            });
+            document.getElementById('current-rate-desc').innerText = `当前设置：${appData.replyRateMin}-${appData.replyRateMax}秒`;
+
+            const todayStr = getTodayDateString();
+            const sendDateEl = document.getElementById('letter-send-date');
+            const targetDateEl = document.getElementById('letter-target-date');
+            if (sendDateEl && !sendDateEl.value) sendDateEl.value = todayStr;
+            if (targetDateEl && !targetDateEl.value) targetDateEl.value = todayStr;
+
+            checkAndAutoExecuteLetters();
+            updateEnvelopeBadge();
+        }
+
+        function applyCustomCssCode() {
+            const cssTextarea = document.getElementById('custom-css-textarea');
+            const code = cssTextarea.value;
+            appData.customCssCode = code;
+            dynamicUserCssEl.innerHTML = code;
+            saveAppData();
+            alert('自定义CSS美化代码已成功应用并保存！');
+        }
+
+        nicknameLeftEl.addEventListener('input', () => {
+            appData.nicknameLeft = nicknameLeftEl.innerText.trim() || "角色";
+            typingNicknameTextEl.innerText = appData.nicknameLeft;
+            saveAppData();
+        });
+        
+        nicknameRightEl.addEventListener('input', () => {
+            appData.nicknameRight = nicknameRightEl.innerText.trim() || "用户";
+            saveAppData();
+        });
+
+        userSignatureBoxEl.addEventListener('input', () => {
+            appData.userSignature = userSignatureBoxEl.innerText;
+            saveAppData();
+        });
+
+        function changeAvatar(event, imgId) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const result = e.target.result;
+                    document.getElementById(imgId).src = result;
+                    if (imgId === 'avatar-left') {
+                        appData.avatarLeft = result;
+                        typingAvatarImgEl.src = result;
+                        document.querySelectorAll('.chat-message.other .msg-avatar').forEach(img => img.src = result);
+                    } else if (imgId === 'avatar-right') {
+                        appData.avatarRight = result;
+                        document.querySelectorAll('.chat-message.self .msg-avatar').forEach(img => img.src = result);
+                    }
+                    saveAppData();
+                };
+                reader.readAsDataURL(file); 
+            }
+        }
+
+        function changeWallpaper(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const result = e.target.result;
+                    appData.wallpaperBg = result;
+                    bodyMain.style.backgroundImage = `url(${result})`;
+                    saveAppData();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function resetWallpaper() {
+            appData.wallpaperBg = "";
+            bodyMain.style.backgroundImage = "none";
+            bodyMain.style.backgroundColor = appData.themeBgColor || "#f2f2f2";
+            saveAppData();
+        }
+
+        function changeThemeColor(bgColor, barColor) {
+            appData.wallpaperBg = ""; 
+            bodyMain.style.backgroundImage = "none";
+            appData.themeBgColor = bgColor;
+            appData.themeBarColor = barColor;
+            bodyMain.style.backgroundColor = bgColor;
+            document.querySelectorAll('.top-bar, .bottom-container').forEach(el => {
+                el.style.backgroundColor = barColor;
+            });
+            saveAppData();
+        }
+
+        const plusBtn = document.getElementById('plus-btn');
+        const actionPanel = document.getElementById('action-panel');
+        const flashcardInlinePanel = document.getElementById('flashcard-inline-panel');
+        const settingsInlinePanel = document.getElementById('settings-inline-panel');
+        const stickerInlinePanel = document.getElementById('sticker-inline-panel');
+        const envelopeInlinePanel = document.getElementById('envelope-inline-panel');
+
+        function closeAllInlinePanels() {
+            flashcardInlinePanel.classList.remove('active');
+            settingsInlinePanel.classList.remove('active');
+            stickerInlinePanel.classList.remove('active');
+            envelopeInlinePanel.classList.remove('active');
+        }
+
+        plusBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeAllInlinePanels();
+            actionPanel.classList.toggle('active');
+        });
+
+        document.addEventListener('click', () => {
+            actionPanel.classList.remove('active');
+            closeAllInlinePanels();
+        });
+        plusBtn.addEventListener('click', (e) => { e.stopPropagation(); });
+        actionPanel.addEventListener('click', (e) => { e.stopPropagation(); });
+        flashcardInlinePanel.addEventListener('click', (e) => { e.stopPropagation(); });
+        settingsInlinePanel.addEventListener('click', (e) => { e.stopPropagation(); });
+        stickerInlinePanel.addEventListener('click', (e) => { e.stopPropagation(); });
+        envelopeInlinePanel.addEventListener('click', (e) => { e.stopPropagation(); });
+
+        function backToMenuFromSubPanel() {
+            closeAllInlinePanels();
+            actionPanel.classList.add('active');
+        }
+
+        function formatMessageText(text) {
+            const urlRegex = /(https?:\/\/[^\s]+)/g;
+            return text.replace(urlRegex, function(url) {
+                return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+            });
+        }
+
+        function appendMsgDOM(text, isSelf, starred = false, save = true, isSticker = false, quoteText = null) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `chat-message-wrapper ${isSelf ? 'self' : 'other'}`;
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${isSelf ? 'self' : 'other'}`;
+            
+            const currentAvatarSrc = isSelf ? (appData.avatarRight || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7') : (appData.avatarLeft || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
+
+            const starClass = starred ? 'tool-item star-action starred' : 'tool-item star-action';
+            const starTextLabel = starred ? '已收藏' : '收藏';
+
+            let bubbleInnerContent = '';
+            if (quoteText) {
+                bubbleInnerContent += `<div class="msg-quote-box">引用：${quoteText}</div>`;
+            }
+
+            if (isSticker) {
+                bubbleInnerContent += `<img class="chat-sticker" src="${text}" />`;
+            } else {
+                bubbleInnerContent += formatMessageText(text);
+            }
+
+            messageDiv.innerHTML = `
+                <img class="msg-avatar" src="${currentAvatarSrc}">
+                <div class="msg-content-container">
+                    <div class="msg-bubble ${appData.currentShapeClass}" style="background-color: ${appData.bubbleBgColor}; border-color: ${appData.bubbleBorderColor};">${bubbleInnerContent}</div>
+                    <div class="msg-toolbar">
+                        <span class="tool-item" onclick="quoteMessage(this)">引用</span>
+                        <span class="tool-item" onclick="promptDeleteMessage(this)">删除</span>
+                        <span class="${starClass}" onclick="toggleStar(this)">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="${starred ? '#f6e05e' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            <span class="star-text">${starTextLabel}</span>
+                        </span>
+                    </div>
+                </div>
+            `;
+            wrapper.appendChild(messageDiv);
+            chatContainer.appendChild(wrapper);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            if (save) {
+                appData.chatMessages.push({ isSelf, text, starred: false, isSticker, quote: quoteText });
+                saveAppData();
+            }
+        }
+
+        const deleteModalOverlay = document.getElementById('delete-modal-overlay');
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+        const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+
+        function promptDeleteMessage(el) {
+            pendingDeleteElement = el.closest('.chat-message-wrapper');
+            deleteModalOverlay.classList.add('active');
+        }
+
+        cancelDeleteBtn.addEventListener('click', () => {
+            deleteModalOverlay.classList.remove('active');
+            pendingDeleteElement = null;
+        });
+
+        confirmDeleteBtn.addEventListener('click', () => {
+            if (pendingDeleteElement) {
+                const allWrappers = Array.from(chatContainer.querySelectorAll('.chat-message-wrapper'));
+                const index = allWrappers.indexOf(pendingDeleteElement);
+                if (index > -1) {
+                    appData.chatMessages.splice(index, 1);
+                    saveAppData();
+                }
+                pendingDeleteElement.remove();
+            }
+            deleteModalOverlay.classList.remove('active');
+            pendingDeleteElement = null;
+        });
+
+        function quoteMessage(el) {
+            const bubble = el.closest('.msg-content-container').querySelector('.msg-bubble');
+            const imgEl = bubble.querySelector('img.chat-sticker');
+            if (imgEl) {
+                currentQuoteText = "[表情包]";
+            } else {
+                let rawText = bubble.innerText;
+                currentQuoteText = rawText.replace(/^引用：.*?\n/, '');
+            }
+            quotePreviewText.innerText = `引用：${currentQuoteText}`;
+            quotePreviewBar.classList.add('active');
+            inputBox.focus();
+        }
+
+        function cancelQuote() {
+            currentQuoteText = null;
+            quotePreviewBar.classList.remove('active');
+        }
+
+        function toggleStar(el) {
+            const wrapper = el.closest('.chat-message-wrapper');
+            const allWrappers = Array.from(chatContainer.querySelectorAll('.chat-message-wrapper'));
+            const index = allWrappers.indexOf(wrapper);
+
+            const svg = el.querySelector('svg');
+            const starText = el.querySelector('.star-text');
+
+            if (el.classList.contains('starred')) {
+                el.classList.remove('starred');
+                svg.setAttribute('fill', 'none');
+                starText.innerText = '收藏';
+                if (index > -1 && appData.chatMessages[index]) {
+                    appData.chatMessages[index].starred = false;
+                }
+            } else {
+                el.classList.add('starred');
+                svg.setAttribute('fill', '#f6e05e');
+                starText.innerText = '已收藏';
+                if (index > -1 && appData.chatMessages[index]) {
+                    appData.chatMessages[index].starred = true;
+                }
+            }
+            saveAppData();
+        }
+
+        function triggerCharacterAutoReply(lastUserMsgText) {
+            const hasCards = appData.myFlashcards.length > 0;
+            const hasStickers = appData.myStickers.length > 0;
+
+            if (!hasCards && !hasStickers) return;
+
+            evaluateRoleMindAndStatus(false);
+
+            const minSec = parseInt(appData.replyRateMin) || 3;
+            const maxSec = parseInt(appData.replyRateMax) || 5;
+            const randomSec = Math.floor(Math.random() * (maxSec - minSec + 1)) + minSec;
+            const delayMs = randomSec * 1000;
+
+            typingIndicator.classList.add('active');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            setTimeout(() => {
+                typingIndicator.classList.remove('active');
+                
+                let useSticker = false;
+                if (hasStickers && (hasCards ? Math.random() < 0.3 : true)) {
+                    useSticker = true;
+                }
+
+                let autoQuote = null;
+                if (!useSticker && Math.random() < 0.4 && lastUserMsgText) {
+                    autoQuote = lastUserMsgText;
+                }
+
+                if (useSticker) {
+                    const randomSticker = appData.myStickers[Math.floor(Math.random() * appData.myStickers.length)];
+                    appendMsgDOM(randomSticker, false, false, true, true, null);
+                } else {
+                    const randomCard = appData.myFlashcards[Math.floor(Math.random() * appData.myFlashcards.length)];
+                    appendMsgDOM(randomCard, false, false, true, false, autoQuote);
+                }
+            }, delayMs);
+        }
+
+        document.getElementById('send-btn').addEventListener('click', handleUserSend);
+        inputBox.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleUserSend();
+        });
+
+        function handleUserSend() {
+            let val = inputBox.value;
+            if(!val.trim()) return;
+            
+            let activeQuote = currentQuoteText;
+            cancelQuote();
+
+            appendMsgDOM(val, true, false, true, false, activeQuote);
+            inputBox.value = '';
+            triggerCharacterAutoReply(val); 
+        }
+
+        function switchManageTab(tabName) {
+            const tabCard = document.getElementById('manage-tab-card');
+            const tabStatus = document.getElementById('manage-tab-status');
+            const secCard = document.getElementById('sub-section-card');
+            const secStatus = document.getElementById('sub-section-status');
+
+            if (tabName === 'card') {
+                tabCard.classList.add('active');
+                tabStatus.classList.remove('active');
+                secCard.classList.add('active');
+                secStatus.classList.remove('active');
+            } else {
+                tabStatus.classList.add('active');
+                tabCard.classList.remove('active');
+                secStatus.classList.add('active');
+                secCard.classList.remove('active');
+                renderStatusCards();
+            }
+        }
+
+        const cardGrid = document.getElementById('card-grid');
+        function renderCards() {
+            cardGrid.innerHTML = '';
+            appData.myFlashcards.forEach((word, index) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'card-item';
+                cardDiv.innerHTML = `
+                    <div class="card-content" title="${word}">${word}</div>
+                    <div class="delete-card-btn" onclick="deleteCard(${index})">×</div>
+                `;
+                cardGrid.appendChild(cardDiv);
+            });
+        }
+
+        function deleteCard(index) {
+            appData.myFlashcards.splice(index, 1);
+            renderCards();
+            saveAppData();
+        }
+
+        const statusCardGrid = document.getElementById('status-card-grid');
+        function renderStatusCards() {
+            statusCardGrid.innerHTML = '';
+            appData.myStatusCards.forEach((st, index) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'card-item';
+                cardDiv.innerHTML = `
+                    <div class="card-content" title="${st}">${st}</div>
+                    <div class="delete-card-btn" onclick="deleteStatusCard(${index})">×</div>
+                `;
+                statusCardGrid.appendChild(cardDiv);
+            });
+        }
+
+        function addStatusCards() {
+            const textarea = document.getElementById('batch-status-textarea');
+            const text = textarea.value.trim();
+            if (text) {
+                const newItems = text.split('\n').map(item => item.trim()).filter(item => item);
+                appData.myStatusCards = appData.myStatusCards.concat(newItems);
+                textarea.value = '';
+                renderStatusCards();
+                saveAppData();
+            }
+        }
+
+        function deleteStatusCard(index) {
+            appData.myStatusCards.splice(index, 1);
+            renderStatusCards();
+            saveAppData();
+        }
+
+        document.getElementById('open-manage-btn').addEventListener('click', () => {
+            actionPanel.classList.remove('active');
+            closeAllInlinePanels();
+            switchManageTab('card');
+            renderCards();
+            flashcardInlinePanel.classList.add('active');
+        });
+
+        const batchTextarea = document.getElementById('batch-textarea');
+        document.getElementById('batch-submit-btn').addEventListener('click', () => {
+            const text = batchTextarea.value.trim();
+            if (text) {
+                const newWords = text.split('\n').map(item => item.trim()).filter(item => item);
+                appData.myFlashcards = appData.myFlashcards.concat(newWords);
+                batchTextarea.value = '';
+                renderCards();
+                saveAppData();
+            }
+        });
+
+        function importFileCards(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const content = e.target.result;
+                    const newWords = content.split('\n').map(item => item.trim()).filter(item => item);
+                    appData.myFlashcards = appData.myFlashcards.concat(newWords);
+                    renderCards();
+                    saveAppData();
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        const stickerHorizontalContainer = document.getElementById('sticker-horizontal-container');
+
+        document.getElementById('open-sticker-btn').addEventListener('click', () => {
+            actionPanel.classList.remove('active');
+            closeAllInlinePanels();
+            renderStickers();
+            stickerInlinePanel.classList.add('active');
+        });
+
+        function renderStickers() {
+            stickerHorizontalContainer.innerHTML = `
+                <input type="file" id="upload-sticker-file" accept="image/*" multiple style="display:none;" onchange="uploadStickers(event)">
+                <div class="sticker-add-box" onclick="document.getElementById('upload-sticker-file').click()">+</div>
+            `;
+            
+            appData.myStickers.forEach((stickerSrc, index) => {
+                const itemBox = document.createElement('div');
+                itemBox.className = 'sticker-item-box';
+                itemBox.innerHTML = `
+                    <div class="delete-sticker-btn" onclick="deleteSticker(${index})">×</div>
+                    <img src="${stickerSrc}" />
+                `;
+                stickerHorizontalContainer.appendChild(itemBox);
+            });
+        }
+
+        function uploadStickers(event) {
+            const files = event.target.files;
+            if (files && files.length > 0) {
+                let loadedCount = 0;
+                Array.from(files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        appData.myStickers.push(e.target.result);
+                        loadedCount++;
+                        if (loadedCount === files.length) {
+                            renderStickers();
+                            saveAppData();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+
+        function deleteSticker(index) {
+            appData.myStickers.splice(index, 1);
+            renderStickers();
+            saveAppData();
+        }
+
+        document.getElementById('open-envelope-btn').addEventListener('click', () => {
+            actionPanel.classList.remove('active');
+            closeAllInlinePanels();
+            switchEnvelopeTab('write');
+            envelopeInlinePanel.classList.add('active');
+            renderMailboxLists();
+        });
+
+        function switchEnvelopeTab(tabName) {
+            const writeBtn = document.getElementById('tab-write-btn');
+            const replyBtn = document.getElementById('tab-reply-btn');
+            const writeView = document.getElementById('envelope-write-view');
+            const replyView = document.getElementById('envelope-reply-view');
+
+            if (tabName === 'write') {
+                writeBtn.classList.add('active');
+                replyBtn.classList.remove('active');
+                writeView.classList.add('active');
+                replyView.classList.remove('active');
+            } else {
+                replyBtn.classList.add('active');
+                writeBtn.classList.remove('active');
+                replyView.classList.add('active');
+                writeView.classList.remove('active');
+                renderMailboxLists();
+            }
+        }
+
+        function submitUserLetter() {
+            const text = document.getElementById('user-letter-input').value.trim();
+            const sendDate = document.getElementById('letter-send-date').value;
+            const targetDate = document.getElementById('letter-target-date').value;
+
+            if (!text) {
+                alert('请填写信件内容');
+                return;
+            }
+            if (!sendDate || !targetDate) {
+                alert('请选择完整的写信与回信日期');
+                return;
+            }
+            if (targetDate < sendDate) {
+                alert('回信日期不能早于写信日期');
+                return;
+            }
+
+            const newLetter = {
+                id: Date.now(),
+                text: text,
+                sendDate: sendDate,
+                targetDate: targetDate,
+                replied: false,
+                replyText: null
+            };
+
+            appData.myLetters.push(newLetter);
+            saveAppData();
+            document.getElementById('user-letter-input').value = '';
+            renderMailboxLists();
+            updateEnvelopeBadge();
+            alert('信件已寄出！到期后打开网页将在信封回信状态中查看回信。');
+        }
+
+        function updateEnvelopeBadge() {
+            const badgeEl = document.getElementById('envelope-badge');
+            const todayStr = getTodayDateString();
+            const pendingCount = appData.myLetters.filter(l => !l.replied && todayStr >= l.targetDate).length;
+            if (pendingCount > 0) {
+                badgeEl.innerText = pendingCount;
+                badgeEl.style.display = 'block';
+            } else {
+                badgeEl.style.display = 'none';
+            }
+        }
+
+        function renderMailboxLists() {
+            const sentListEl = document.getElementById('user-sent-letters-list');
+            const pendingListEl = document.getElementById('role-pending-mailbox-list');
+
+            sentListEl.innerHTML = '';
+            pendingListEl.innerHTML = '';
+
+            if (appData.myLetters.length === 0) {
+                sentListEl.innerHTML = '<div style="font-size:11px; color:#aaa;">暂无信件记录</div>';
+                pendingListEl.innerHTML = '<div style="font-size:11px; color:#aaa;">暂无信件进度</div>';
+                updateEnvelopeBadge();
+                return;
+            }
+
+            const todayStr = getTodayDateString();
+
+            appData.myLetters.forEach(letter => {
+                const sentDiv = document.createElement('div');
+                sentDiv.className = 'mailbox-history-item';
+                sentDiv.innerHTML = `
+                    <div>${letter.text}</div>
+                    <div class="mailbox-history-meta">
+                        <span>写信：${letter.sendDate}</span>
+                        <span>期望回信：${letter.targetDate}</span>
+                        <span style="color: ${letter.replied ? '#276749' : '#d97706'}">${letter.replied ? '已自动回信' : '等待日期到达'}</span>
+                    </div>
+                `;
+                sentListEl.appendChild(sentDiv);
+
+                const pendingDiv = document.createElement('div');
+                pendingDiv.className = 'mailbox-history-item';
+                pendingDiv.innerHTML = `
+                    <div style="font-size: 11px; color: #999;">信件内容：${letter.text}</div>
+                    <div class="white-letter-panel" style="margin-top:4px;">
+                        <div style="font-size:12px; color:#555; line-height:22px;">${letter.replyText ? letter.replyText : '(等待到达指定日期后由角色自动回信...)'}</div>
+                        <div class="letter-config-row">
+                            <span>目标日期：${letter.targetDate}</span>
+                            <span style="color: ${letter.replied ? '#276749' : '#e53e3e'}">${letter.replied ? '已完成自动回信' : '等待中'}</span>
+                        </div>
+                    </div>
+                `;
+                pendingListEl.appendChild(pendingDiv);
+            });
+            updateEnvelopeBadge();
+        }
+
+        document.getElementById('open-settings-btn').addEventListener('click', () => {
+            actionPanel.classList.remove('active');
+            closeAllInlinePanels();
+            settingsInlinePanel.classList.add('active');
+        });
+
+        function changeBubbleShape(shapeClass) {
+            appData.currentShapeClass = shapeClass;
+            inputBox.className = `input-box ${shapeClass}`;
+            document.querySelectorAll('.msg-bubble').forEach(bubble => {
+                bubble.className = `msg-bubble ${shapeClass}`;
+            });
+            saveAppData();
+        }
+
+        function changeBubbleBg(bgColor, borderColor) {
+            appData.bubbleBgColor = bgColor;
+            appData.bubbleBorderColor = borderColor;
+            applyBubbleStyleToElements();
+            saveAppData();
+        }
+
+        function applyBubbleStyleToElements() {
+            inputBox.style.backgroundColor = appData.bubbleBgColor;
+            inputBox.style.borderColor = appData.bubbleBorderColor;
+            document.querySelectorAll('.msg-bubble').forEach(bubble => {
+                bubble.style.backgroundColor = appData.bubbleBgColor;
+                bubble.style.borderColor = appData.bubbleBorderColor;
+            });
+        }
+
+        function changeGlobalFont(fontClass) {
+            appData.currentFontClass = fontClass;
+            bodyMain.className = fontClass;
+            saveAppData();
+        }
+
+        function setReplyRate(min, max) {
+            appData.replyRateMin = min;
+            appData.replyRateMax = max;
+            document.getElementById('current-rate-desc').innerText = `当前设置：${min}-${max}秒`;
+            saveAppData();
+        }
+
+        function saveCustomRate() {
+            const minVal = parseInt(document.getElementById('custom-min').value);
+            const maxVal = parseInt(document.getElementById('custom-max').value);
+            if (isNaN(minVal) || isNaN(maxVal) || minVal <= 0 || maxVal < minVal) {
+                alert('请输入有效的秒数范围');
+                return;
+            }
+            appData.replyRateMin = minVal;
+            appData.replyRateMax = maxVal;
+            document.getElementById('current-rate-desc').innerText = `当前设置：${minVal}-${maxVal}秒`;
+            saveAppData();
+            alert('自定义回复率设置成功！');
+        }
+
+        initUI();
+    </script>
+</body>
+</html>
